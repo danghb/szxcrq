@@ -8,6 +8,8 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 from homeassistant.util import dt as dt_util
 
 from .api import GasClient
+from .statistics import EnergyStatistics
+from .energy import PORTAL_TIMEZONE
 
 DOMAIN = "szxcgas"
 PLATFORMS = [Platform.SENSOR]
@@ -16,12 +18,16 @@ LOGGER = logging.getLogger(__name__)
 
 async def async_setup_entry(hass, entry):
     client = GasClient(async_get_clientsession(hass), **entry.data)
+    energy = EnergyStatistics(hass, entry)
 
     async def update():
         try:
-            return await client.snapshot(dt_util.now().date())
+            today = dt_util.utcnow().astimezone(PORTAL_TIMEZONE).date()
+            snapshot = await client.snapshot(today)
         except ValueError as err:
             raise UpdateFailed(str(err)) from err
+        await energy.async_import(snapshot["records"], today)
+        return snapshot
 
     coordinator = DataUpdateCoordinator(
         hass, LOGGER, name=DOMAIN, update_method=update,

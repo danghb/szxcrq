@@ -60,7 +60,7 @@ class SnapshotTests(unittest.IsolatedAsyncioTestCase):
         client._request = request
         result = await client.snapshot(date(2026, 1, 1))
         self.assertEqual(requests[1][1]['__VIEWSTATE'], 'fresh-form-value')
-        self.assertEqual(requests[1][1]['showDatePickerStart'], '2025-12-31')
+        self.assertEqual(requests[1][1]['showDatePickerStart'], '2025-12-01')
         self.assertEqual(requests[1][1]['showDatePickerEnd'], '2026-01-31')
         self.assertEqual(result['yesterday_usage'], 2.5)
         self.assertEqual(result['latest_date'], '2026-01-01')

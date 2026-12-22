@@ -53,7 +53,7 @@ class GasClient:
     async def snapshot(self, today=None):
         today = today or date.today()
         first = today.replace(day=1)
-        start = min(first, today - timedelta(days=1))
+        start = (first - timedelta(days=1)).replace(day=1)
         end = today.replace(day=calendar.monthrange(today.year, today.month)[1])
         initial = parse_page(await self._request("GET"))
         fields = {k: v for k, v in initial["fields"].items() if k.startswith("__")}

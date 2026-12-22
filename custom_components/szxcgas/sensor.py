@@ -4,6 +4,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.helpers.device_registry import DeviceInfo
 
 from . import DOMAIN
+from .statistics import statistic_id
 
 SENSORS = (
     ("balance", "燃气余额", "CNY", "mdi:account-cash"),
@@ -24,6 +25,7 @@ class GasSensor(CoordinatorEntity, SensorEntity):
     def __init__(self, coordinator, entry, key, name, unit, icon):
         super().__init__(coordinator)
         self.key = key
+        self.entry_id = entry.entry_id
         self._attr_unique_id = f"{entry.entry_id}_{key}"
         self._attr_name = name
         self._attr_native_unit_of_measurement = unit
@@ -45,7 +47,8 @@ class GasSensor(CoordinatorEntity, SensorEntity):
     def extra_state_attributes(self):
         data = self.coordinator.data
         if self.key == "latest_usage":
-            return {"数据日期": data["latest_date"], "逐日用量": data["records"]}
+            return {"数据日期": data["latest_date"], "逐日用量": data["records"],
+                    "能源统计 ID": statistic_id(self.entry_id)}
         if self.key == "month_usage":
             return {"月份": data["month"], "已有记录天数": data["month_record_count"]}
         return {}

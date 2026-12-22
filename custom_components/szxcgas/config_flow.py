@@ -1,5 +1,6 @@
 """Configure an account URL and optional HTTP proxy."""
 import hashlib
+from urllib.parse import parse_qs, urlsplit
 
 import voluptuous as vol
 from homeassistant import config_entries
@@ -54,6 +55,14 @@ class OptionsFlow(config_entries.OptionsFlow):
             except ValueError:
                 errors["base"] = "cannot_connect"
             else:
+                old_params = parse_qs(urlsplit(self.config_entry.data["url"]).query)
+                new_params = parse_qs(urlsplit(user_input["url"]).query)
+                if any(old_params.get(key) != new_params.get(key)
+                       for key in ("CustomerGuid", "CustomerID")):
+                    return self.async_show_form(
+                        step_id="init", data_schema=schema(user_input),
+                        errors={"base": "different_account"},
+                    )
                 self.hass.config_entries.async_update_entry(self.config_entry, data=user_input)
                 return self.async_create_entry(title="", data={})
         return self.async_show_form(step_id="init", data_schema=schema(user_input or self.config_entry.data), errors=errors)

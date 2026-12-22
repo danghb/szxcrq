@@ -1,7 +1,8 @@
 {
   "domain": "szxcgas",
   "name": "苏州相城燃气",
-  "version": "0.1.0",
+  "version": "0.2.0",
+  "dependencies": ["recorder"],
   "config_flow": true,
   "documentation": "https://github.com/danghb/szxcrq",
   "issue_tracker": "https://github.com/danghb/szxcrq/issues",
