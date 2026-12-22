@@ -1,0 +1,39 @@
+{
+  "title": "苏州相城燃气",
+  "config": {
+    "step": {
+      "user": {
+        "title": "添加相城燃气账户",
+        "description": "填写公众号用气明细页面完整链接；支持可选 HTTP 代理。",
+        "data": {
+          "url": "用气明细完整链接",
+          "proxy": "HTTP 代理地址（可留空）",
+          "proxy_username": "代理用户名（可留空）",
+          "proxy_password": "代理密码（可留空）"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "读取失败，请检查完整查询链接、网络及代理配置。"
+    },
+    "abort": {
+      "already_configured": "此账户已配置。"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "更新查询链接或代理",
+        "data": {
+          "url": "用气明细完整链接",
+          "proxy": "HTTP 代理地址（可留空）",
+          "proxy_username": "代理用户名（可留空）",
+          "proxy_password": "代理密码（可留空）"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "读取失败，请检查完整查询链接、网络及代理配置。"
+    }
+  }
+}
