@@ -48,6 +48,30 @@ class EnergyTests(unittest.TestCase):
         sums = [v for k, v in sorted(database.items())]
         self.assertEqual(sums, [0, 1, 1, 3])
 
+    def test_cost_rows_use_tier1_price(self):
+        rows = energy.cost_statistics_rows({'2026-12-20': 10, '2026-12-21': 5})
+        self.assertEqual([row['sum'] for row in rows], [0.0, 30.2, 30.2, 45.3])
+
+    def test_cost_day_crossing_tier_boundary_is_split(self):
+        # 395 m³ already used this year, then a 10 m³ day:
+        # 5 m³ at 3.02 + 5 m³ at 3.62.
+        rows = energy.cost_statistics_rows(
+            {'2026-06-01': 395, '2026-06-02': 10})
+        self.assertAlmostEqual(rows[-1]['sum'], 395 * 3.02 + 5 * 3.02 + 5 * 3.62)
+
+    def test_cost_tiers_reset_each_year_but_sum_keeps_growing(self):
+        rows = energy.cost_statistics_rows(
+            {'2026-12-31': 500, '2027-01-01': 10})
+        # 2026: 400*3.02 + 100*3.62; 2027 day back at tier 1 price.
+        self.assertAlmostEqual(rows[-1]['sum'], 400 * 3.02 + 100 * 3.62 + 10 * 3.02)
+
+    def test_cost_rows_align_with_usage_rows(self):
+        records = {'2026-12-20': 2.5, '2026-12-21': 1.25}
+        usage = energy.statistics_rows(records)
+        cost = energy.cost_statistics_rows(records)
+        self.assertEqual([r['start'] for r in usage],
+                         [r['start'] for r in cost])
+
 
 if __name__ == '__main__':
     unittest.main()
