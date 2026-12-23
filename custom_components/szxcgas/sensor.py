@@ -4,7 +4,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.helpers.device_registry import DeviceInfo
 
 from . import DOMAIN
-from .statistics import statistic_id
+from .statistics import cost_statistic_id, statistic_id
 
 SENSORS = (
     ("balance", "燃气余额", "CNY", "mdi:account-cash"),
@@ -56,7 +56,8 @@ class GasSensor(CoordinatorEntity, SensorEntity):
         data = self.coordinator.data
         if self.key == "latest_usage":
             return {"数据日期": data["latest_date"], "逐日用量": data["records"],
-                    "能源统计 ID": statistic_id(self.entry_id)}
+                    "能源统计 ID": statistic_id(self.entry_id),
+                    "能源费用统计 ID": cost_statistic_id(self.entry_id)}
         if self.key == "month_usage":
             return {"月份": data["month"], "已有记录天数": data["month_record_count"]}
         if self.key in ("annual_usage", "annual_cost_estimate", "current_tier", "next_tier_remaining"):
