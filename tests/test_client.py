@@ -46,6 +46,27 @@ class ParserTests(unittest.TestCase):
 
 
 class SnapshotTests(unittest.IsolatedAsyncioTestCase):
+    def test_progressive_annual_tiers(self):
+        client = api.GasClient(None, URL)
+        self.assertEqual(client._annual_cost(400), 1208.00)
+        self.assertEqual(client._annual_cost(1000), 3380.00)
+        self.assertEqual(client._annual_cost(1001), 3384.53)
+
+    async def test_year_usage_and_tier(self):
+        client = api.GasClient(None, URL)
+
+        async def request(method, data=None):
+            if method == 'GET':
+                return page()
+            return page('<strong>216.41 m³</strong><div>2026-12-22</div>')
+
+        client._request = request
+        result = await client.snapshot(date(2026, 12, 23))
+        self.assertEqual(result['annual_usage'], 216.41)
+        self.assertEqual(result['annual_cost_estimate'], 653.56)
+        self.assertEqual(result['current_tier'], '一档')
+        self.assertEqual(result['next_tier_remaining'], 183.59)
+
     async def test_month_boundary_and_fresh_form(self):
         client = api.GasClient(None, URL)
         requests = []
@@ -60,7 +81,7 @@ class SnapshotTests(unittest.IsolatedAsyncioTestCase):
         client._request = request
         result = await client.snapshot(date(2026, 1, 1))
         self.assertEqual(requests[1][1]['__VIEWSTATE'], 'fresh-form-value')
-        self.assertEqual(requests[1][1]['showDatePickerStart'], '2025-12-01')
+        self.assertEqual(requests[1][1]['showDatePickerStart'], '2026-01-01')
         self.assertEqual(requests[1][1]['showDatePickerEnd'], '2026-01-31')
         self.assertEqual(result['yesterday_usage'], 2.5)
         self.assertEqual(result['latest_date'], '2026-01-01')

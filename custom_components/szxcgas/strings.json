@@ -9,12 +9,18 @@
           "url": "用气明细完整链接",
           "proxy": "HTTP 代理地址（可留空）",
           "proxy_username": "代理用户名（可留空）",
-          "proxy_password": "代理密码（可留空）"
+          "proxy_password": "代理密码（可留空）",
+          "tier1_limit": "第一档累计上限（m³）",
+          "tier2_limit": "第二档累计上限（m³）",
+          "tier1_price": "第一档单价（元/m³）",
+          "tier2_price": "第二档单价（元/m³）",
+          "tier3_price": "第三档单价（元/m³）"
         }
       }
     },
     "error": {
-      "cannot_connect": "读取失败，请检查完整查询链接、网络及代理配置。"
+      "cannot_connect": "读取失败，请检查完整查询链接、网络及代理配置。",
+      "invalid_config": "查询失败或档位设置无效，请检查账户链接、代理和递增的档位阈值。"
     },
     "abort": {
       "already_configured": "此账户已配置。"
@@ -28,13 +34,19 @@
           "url": "用气明细完整链接",
           "proxy": "HTTP 代理地址（可留空）",
           "proxy_username": "代理用户名（可留空）",
-          "proxy_password": "代理密码（可留空）"
+          "proxy_password": "代理密码（可留空）",
+          "tier1_limit": "第一档累计上限（m³）",
+          "tier2_limit": "第二档累计上限（m³）",
+          "tier1_price": "第一档单价（元/m³）",
+          "tier2_price": "第二档单价（元/m³）",
+          "tier3_price": "第三档单价（元/m³）"
         }
       }
     },
     "error": {
       "cannot_connect": "读取失败，请检查完整查询链接、网络及代理配置。",
-      "different_account": "账户参数发生变化，请确认仍为原账户；不同账户请单独添加集成，避免混合能源历史。"
+      "different_account": "账户参数发生变化，请确认仍为原账户；不同账户请单独添加集成，避免混合能源历史。",
+      "invalid_config": "查询失败或档位设置无效，请检查账户链接、代理和递增的档位阈值。"
     }
   }
 }

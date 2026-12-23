@@ -6,7 +6,10 @@ import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
-from homeassistant.helpers.selector import TextSelector, TextSelectorConfig, TextSelectorType
+from homeassistant.helpers.selector import (
+    NumberSelector, NumberSelectorConfig, NumberSelectorMode,
+    TextSelector, TextSelectorConfig, TextSelectorType,
+)
 
 from .api import GasClient
 from . import DOMAIN
@@ -20,6 +23,16 @@ def schema(defaults=None):
         vol.Optional("proxy_username", default=defaults.get("proxy_username", "")): str,
         vol.Optional("proxy_password", default=defaults.get("proxy_password", "")):
             TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD)),
+        vol.Optional("tier1_limit", default=defaults.get("tier1_limit", 400)): NumberSelector(
+            NumberSelectorConfig(min=1, max=100000, step=1, mode=NumberSelectorMode.BOX)),
+        vol.Optional("tier2_limit", default=defaults.get("tier2_limit", 1000)): NumberSelector(
+            NumberSelectorConfig(min=2, max=200000, step=1, mode=NumberSelectorMode.BOX)),
+        vol.Optional("tier1_price", default=defaults.get("tier1_price", 3.02)): NumberSelector(
+            NumberSelectorConfig(min=0, max=100, step=0.01, mode=NumberSelectorMode.BOX)),
+        vol.Optional("tier2_price", default=defaults.get("tier2_price", 3.62)): NumberSelector(
+            NumberSelectorConfig(min=0, max=100, step=0.01, mode=NumberSelectorMode.BOX)),
+        vol.Optional("tier3_price", default=defaults.get("tier3_price", 4.53)): NumberSelector(
+            NumberSelectorConfig(min=0, max=100, step=0.01, mode=NumberSelectorMode.BOX)),
     })
 
 
@@ -33,7 +46,7 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 client = GasClient(async_get_clientsession(self.hass), **user_input)
                 await client.snapshot()
             except ValueError:
-                errors["base"] = "cannot_connect"
+                errors["base"] = "invalid_config"
             else:
                 await self.async_set_unique_id(hashlib.sha256(client.url.encode()).hexdigest())
                 self._abort_if_unique_id_configured()
@@ -53,7 +66,7 @@ class OptionsFlow(config_entries.OptionsFlow):
             try:
                 await GasClient(async_get_clientsession(self.hass), **user_input).snapshot()
             except ValueError:
-                errors["base"] = "cannot_connect"
+                errors["base"] = "invalid_config"
             else:
                 old_params = parse_qs(urlsplit(self.config_entry.data["url"]).query)
                 new_params = parse_qs(urlsplit(user_input["url"]).query)

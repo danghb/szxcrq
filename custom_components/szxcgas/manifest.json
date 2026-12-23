@@ -1,12 +1,16 @@
 {
   "domain": "szxcgas",
   "name": "苏州相城燃气",
-  "version": "0.2.0",
-  "dependencies": ["recorder"],
+  "version": "0.3.0",
+  "dependencies": [
+    "recorder"
+  ],
   "config_flow": true,
   "documentation": "https://github.com/danghb/szxcrq",
   "issue_tracker": "https://github.com/danghb/szxcrq/issues",
   "iot_class": "cloud_polling",
   "requirements": [],
-  "codeowners": ["@danghb"]
+  "codeowners": [
+    "@danghb"
+  ]
 }
